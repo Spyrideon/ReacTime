@@ -2,7 +2,7 @@
 
 ReacTScreen::ReacTScreen() : startButton(
 	{ WindowWidth/2.f,WindowHeight - 150.f }, 
-	"../assets/textures/StartButton.png", 
+	"assets/textures/StartButton.png", 
 	[this]() {startTest(); },
 	{15.f,0.f}) {
 

@@ -3,16 +3,16 @@
 ApplicationManager::ApplicationManager() : 
 	graphButton(
 		{ (WindowWidth / 2) - 120.f,20.f }, 
-		"../assets/textures/GraphButton.png", 
+		"assets/textures/GraphButton.png", 
 		[this]() {changeScreen(AppScreen::Graph); }, 
 		{ 30.f, 0.f }),
 	reacButton(
 		{ (WindowWidth / 2) + 120.f,20.f }, 
-		"../assets/textures/ReacTButton.png", 
+		"assets/textures/ReacTButton.png", 
 		[this]() {changeScreen(AppScreen::ReacT); }),
 	navBar(navBarTexture){
 
-	if (!navBarTexture.loadFromFile("../assets/textures/NavigationBanner.png"))
+	if (!navBarTexture.loadFromFile("assets/textures/NavigationBanner.png"))
 		printf("NavBar Texture could not be loaded from file!");
 	navBar.setTexture(navBarTexture);
 	navBar.setTextureRect(sf::IntRect({ 0,0 }, { 200,20 }));

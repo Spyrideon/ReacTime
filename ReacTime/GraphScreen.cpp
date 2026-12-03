@@ -1,9 +1,9 @@
 #include "GraphScreen.h"
 
 GraphScreen::GraphScreen() : graphBackground(graphTexture){
-	if (!graphTexture.loadFromFile("../assets/textures/GraphScreen.png"))			// initialize textures
+	if (!graphTexture.loadFromFile("assets/textures/GraphScreen.png"))			// initialize textures
 		printf("Graph Background Texture could not be loaded from file! \n");
-	if (!vertexTexture.loadFromFile("../assets/textures/Point.png"))
+	if (!vertexTexture.loadFromFile("assets/textures/Point.png"))
 		printf("Vertex Texture could not be loaded from file! \n");
 	graphBackground.setTexture(graphTexture);
 	graphBackground.setTextureRect(sf::IntRect({ 0,0 }, { 1200,675 }));
