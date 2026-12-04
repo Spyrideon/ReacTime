@@ -21,6 +21,8 @@ private:
 
 	sf::Sprite navBar;
 	sf::Texture navBarTexture{ sf::Vector2u(675,100) };
+
+	std::vector<TestResult> results;		// results of all tests, in order
 public:
 
 	ApplicationManager();
@@ -28,5 +30,6 @@ public:
 	void update(sf::RenderWindow& window);
 	void draw(sf::RenderWindow& window);
 	void changeScreen(AppScreen changeTo);
+	void addResult(TestResult result);
 
-};
+};

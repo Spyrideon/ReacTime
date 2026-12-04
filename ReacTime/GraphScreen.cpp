@@ -1,4 +1,5 @@
 #include "GraphScreen.h"
+#include <algorithm>
 
 GraphScreen::GraphScreen() : graphBackground(graphTexture){
 	if (!graphTexture.loadFromFile("assets/textures/GraphScreen.png"))			// initialize textures
@@ -32,4 +33,10 @@ void GraphScreen::writeVertex(sf::Vector2f pos) {
 	sprite.setPosition({80.f + pos.x, WindowHeight - 80.f - pos.y});
 
 	vertexVector.emplace_back(sprite);		// then place in vector
+}
+
+void GraphScreen::addResult(float delay, float reactionTime) {		// map a test result onto the axes
+	float x = std::clamp(delay / MaxDelay, 0.f, 1.f) * graphWidth;
+	float y = std::clamp(reactionTime / maxReactionTime, 0.f, 1.f) * graphHeight;
+	writeVertex({ x, y });
 }

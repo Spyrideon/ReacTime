@@ -10,6 +10,7 @@ ApplicationManager::ApplicationManager() :
 		{ (WindowWidth / 2) + 120.f,20.f }, 
 		"assets/textures/ReacTButton.png", 
 		[this]() {changeScreen(AppScreen::ReacT); }),
+	reacT([this](TestResult result) {addResult(result); }),
 	navBar(navBarTexture){
 
 	if (!navBarTexture.loadFromFile("assets/textures/NavigationBanner.png"))
@@ -41,6 +42,7 @@ void ApplicationManager::update(sf::RenderWindow& window) {
 		}
 	}
 
+	reacT.tick();
 
 	draw(window);
 }
@@ -60,6 +62,7 @@ void ApplicationManager::draw(sf::RenderWindow& window) {
 void ApplicationManager::changeScreen(AppScreen changeTo) {		// current point to screen that should be drawn, and 
 	switch(changeTo) {
 	case AppScreen::Graph:
+		reacT.cancelTest();			// a running test can't be finished on the graph screen
 		current = &graph;
 		break;
 	case AppScreen::ReacT:
@@ -71,3 +74,8 @@ void ApplicationManager::changeScreen(AppScreen changeTo) {		// current point to
 	}
 
 }
+
+void ApplicationManager::addResult(TestResult result) {		// store result and add its vertex to the graph
+	results.push_back(result);
+	graph.addResult(result.delay, result.reactionTime);
+}
