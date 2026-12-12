@@ -10,6 +10,12 @@ private:
 	sf::Texture vertexTexture;
 	std::vector<sf::Sprite> vertexVector;
 
+	sf::VertexArray graphLine{ sf::PrimitiveType::Triangles };	// connects the vertices, sorted by delay (x)
+	static inline const sf::Color lineColor{ 50, 50, 50 };		// matches the dark axes and points
+	static constexpr float lineThickness = 4.f;					// pixels; the points cover the joints
+
+	void updateGraphLine();
+
 	static constexpr float graphWidth = 1000.f;			// size of the axes in GraphScreen.png (pixels)
 	static constexpr float graphHeight = 450.f;
 	static constexpr float maxReactionTime = 900.f;		// reaction time at the top of the y axis (ms)

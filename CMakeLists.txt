@@ -26,6 +26,10 @@ FetchContent_MakeAvailable(SFML)
 add_executable(ReacTime
     ReacTime/main.cpp
     ReacTime/ApplicationManager.cpp
+    ReacTime/Assets.cpp
+    ReacTime/Checkbox.cpp
+    ReacTime/Slider.cpp
+    ReacTime/TestMenu.cpp
     ReacTime/Button.cpp
     ReacTime/GraphScreen.cpp
     ReacTime/ReacTScreen.cpp
