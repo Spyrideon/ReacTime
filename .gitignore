@@ -366,3 +366,4 @@ FodyWeavers.xsd
 cmake-build-*/
 .idea/
 build/
+old_assets/

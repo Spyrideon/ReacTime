@@ -40,6 +40,10 @@ void ApplicationManager::update(sf::RenderWindow& window) {
 			reacButton.update(mouseWorldPos, false);
 			current->update(mouseWorldPos, false);
 		}
+		else if (const auto* mouseReleased = event->getIf<sf::Event::MouseButtonReleased>()) {
+			sf::Vector2f mouseWorldPos = window.mapPixelToCoords({ mouseReleased->position.x, mouseReleased->position.y });
+			current->release(mouseWorldPos);
+		}
 	}
 
 	reacT.tick();
@@ -78,4 +82,4 @@ void ApplicationManager::changeScreen(AppScreen changeTo) {		// current point to
 void ApplicationManager::addResult(TestResult result) {		// store result and add its vertex to the graph
 	results.push_back(result);
 	graph.addResult(result.delay, result.reactionTime);
-}
+}
