@@ -1,8 +1,9 @@
+#pragma once
 #include "Constants.h"
 #include "ReacTScreen.h"
 #include "GraphScreen.h"
 #include "Button.h"
-#pragma once
+#include <vector>
 
 // to capture the active screen (adjustable)
 enum class AppScreen {
@@ -14,13 +15,13 @@ class ApplicationManager {
 private:
 	Button graphButton;
 	Button reacButton;
-	
+
 	GraphScreen graph;
 	ReacTScreen reacT;
 	Screen* current;		// pointer to current screen, only switch with button logic
 
+	sf::Texture navBarTexture;	// declared before navBar: the sprite needs the loaded texture
 	sf::Sprite navBar;
-	sf::Texture navBarTexture{ sf::Vector2u(675,100) };
 
 	std::vector<TestResult> results;		// results of all tests, in order
 public:
@@ -32,4 +33,4 @@ public:
 	void changeScreen(AppScreen changeTo);
 	void addResult(TestResult result);
 
-};
+};

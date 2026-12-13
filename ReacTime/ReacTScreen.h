@@ -9,7 +9,7 @@
 #include <vector>
 
 // capture current screen state (reaction test running, finished etc.)
-enum class State {
+enum class TestState {
 	Idle,
 	Waiting,		// random delay is running
 	Stimulus,		// green screen / target visible: click now
@@ -33,7 +33,7 @@ private:
 	TestMenu menu;
 
 	Button startButton;		// button to start a reaction test
-	State state = State::Idle;
+	TestState state = TestState::Idle;
 
 	sf::Texture backgroundTexture;
 	sf::Sprite background;		// ReacTBackground.png, shown behind everything

@@ -1,26 +1,23 @@
 #include "ApplicationManager.h"
+#include "Assets.h"
 
-ApplicationManager::ApplicationManager() : 
+ApplicationManager::ApplicationManager() :
 	graphButton(
-		{ (WindowWidth / 2) - 120.f,20.f }, 
-		"assets/textures/GraphButton.png", 
-		[this]() {changeScreen(AppScreen::Graph); }, 
+		{ (WindowWidth / 2) - 120.f,20.f },
+		"assets/textures/GraphButton.png",
+		[this]() {changeScreen(AppScreen::Graph); },
 		{ 30.f, 0.f }),
 	reacButton(
-		{ (WindowWidth / 2) + 120.f,20.f }, 
-		"assets/textures/ReacTButton.png", 
+		{ (WindowWidth / 2) + 120.f,20.f },
+		"assets/textures/ReacTButton.png",
 		[this]() {changeScreen(AppScreen::ReacT); }),
 	reacT([this](TestResult result) {addResult(result); }),
-	navBar(navBarTexture){
+	current(&reacT),
+	navBarTexture(loadTexture("assets/textures/NavigationBanner.png", { 200, 20 }, sf::Color(50, 50, 50))),
+	navBar(navBarTexture) {
 
-	if (!navBarTexture.loadFromFile("assets/textures/NavigationBanner.png"))
-		printf("NavBar Texture could not be loaded from file!");
-	navBar.setTexture(navBarTexture);
 	navBar.setTextureRect(sf::IntRect({ 0,0 }, { 200,20 }));
-	navBar.setScale({ 6.f,6.f });
-
-
-	current = &reacT;
+	navBar.setScale({ 6.f,6.f });		// 200x20 * 6 = full window width, NavBarHeight tall
 }
 
 void ApplicationManager::update(sf::RenderWindow& window) {
@@ -28,21 +25,26 @@ void ApplicationManager::update(sf::RenderWindow& window) {
 		if (event->is<sf::Event::Closed>())
 			window.close();
 		if (const auto* mousePressed = event->getIf<sf::Event::MouseButtonPressed>()) {
-			sf::Vector2f mouseWorldPos = window.mapPixelToCoords({ mousePressed->position.x, mousePressed->position.y });
+			if (mousePressed->button != sf::Mouse::Button::Left)
+				continue;			// only the left button counts as a click
+			sf::Vector2f mouseWorldPos = window.mapPixelToCoords(mousePressed->position);
 			graphButton.update(mouseWorldPos, true);
 			reacButton.update(mouseWorldPos, true);
 			current->update(mouseWorldPos, true);
-
 		}
-		else if (const auto* mouseMoved = event->getIf< sf::Event::MouseMoved>()) {
-			sf::Vector2f mouseWorldPos = window.mapPixelToCoords({ mouseMoved->position.x, mouseMoved->position.y });
+		else if (const auto* mouseMoved = event->getIf<sf::Event::MouseMoved>()) {
+			sf::Vector2f mouseWorldPos = window.mapPixelToCoords(mouseMoved->position);
 			graphButton.update(mouseWorldPos, false);
 			reacButton.update(mouseWorldPos, false);
 			current->update(mouseWorldPos, false);
 		}
 		else if (const auto* mouseReleased = event->getIf<sf::Event::MouseButtonReleased>()) {
-			sf::Vector2f mouseWorldPos = window.mapPixelToCoords({ mouseReleased->position.x, mouseReleased->position.y });
+			if (mouseReleased->button != sf::Mouse::Button::Left)
+				continue;
+			sf::Vector2f mouseWorldPos = window.mapPixelToCoords(mouseReleased->position);
 			current->release(mouseWorldPos);
+			graphButton.release(mouseWorldPos);	// may switch screens, so after current->release
+			reacButton.release(mouseWorldPos);
 		}
 	}
 
@@ -59,12 +61,11 @@ void ApplicationManager::draw(sf::RenderWindow& window) {
 	graphButton.draw(window);
 	reacButton.draw(window);
 
-
 	window.display();
 }
 
-void ApplicationManager::changeScreen(AppScreen changeTo) {		// current point to screen that should be drawn, and 
-	switch(changeTo) {
+void ApplicationManager::changeScreen(AppScreen changeTo) {		// point current to the screen that should be drawn
+	switch (changeTo) {
 	case AppScreen::Graph:
 		reacT.cancelTest();			// a running test can't be finished on the graph screen
 		current = &graph;
@@ -73,10 +74,9 @@ void ApplicationManager::changeScreen(AppScreen changeTo) {		// current point to
 		current = &reacT;
 		break;
 	default:
-		printf("Not accepted AppScreen state!");
+		printf("Not accepted AppScreen state!\n");
 		break;
 	}
-
 }
 
 void ApplicationManager::addResult(TestResult result) {		// store result and add its vertex to the graph

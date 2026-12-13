@@ -32,13 +32,12 @@ add_executable(ReacTime
     ReacTime/TestMenu.cpp
     ReacTime/Button.cpp
     ReacTime/GraphScreen.cpp
-    ReacTime/ReacTScreen.cpp
-    ReacTime/Screen.cpp)
+    ReacTime/ReacTScreen.cpp)
 
 target_link_libraries(ReacTime PRIVATE SFML::Graphics)
 
 # Copy assets/ next to the executable after every build
 add_custom_command(TARGET ReacTime POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:ReacTime>/assets
+            ${CMAKE_CURRENT_SOURCE_DIR}/assets $<TARGET_FILE_DIR:ReacTime>/assets
     COMMENT "Copying assets next to the executable")

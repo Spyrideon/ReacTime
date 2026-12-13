@@ -1,30 +1,13 @@
 #include "Constants.h"
-#include "GraphScreen.h"
 #include "ApplicationManager.h"
-
-
 
 int main()
 {
-	//------------------------------------------- INITIALIZE ---------------------------------------------//																	// Enable anti-aliasing
-	sf::RenderWindow window(sf::VideoMode({WindowWidth, WindowHeight}), "ReacTime", sf::Style::Default);
-	window.setVerticalSyncEnabled(true);																	// Enable vertical sync
-	window.setFramerateLimit(60);																			// Set framerate limit to 60 FPS
+	sf::RenderWindow window(sf::VideoMode({ WindowWidth, WindowHeight }), "ReacTime", sf::Style::Default);
+	window.setFramerateLimit(60);		// don't combine with setVerticalSyncEnabled, SFML says use one or the other
 
 	ApplicationManager applicationManager;
-	
 
-
-	//------------------------------------------- INITIALIZE ---------------------------------------------//
-	//####################################################################################################//
-	//####################################################################################################//
-	//---------------------------------------------- LOAD ------------------------------------------------//
-
-
-	//---------------------------------------------- LOAD ------------------------------------------------//
-	//####################################################################################################//
-	//####################################################################################################//
-	//--------------------------------------------- UPDATE -----------------------------------------------//
 	while (window.isOpen())
 	{
 		applicationManager.update(window);

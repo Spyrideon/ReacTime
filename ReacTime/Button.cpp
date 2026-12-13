@@ -1,10 +1,10 @@
 #include "Button.h"
+#include "Assets.h"
 
 // constructor with lambda function to define behavior 
-Button::Button(sf::Vector2f pos, std::string spriteFile, std::function<void()> buttonFunc, sf::Vector2f origin) : body(texture) {
-	if (!texture.loadFromFile(spriteFile))							// initialize button sprite
-		printf("Button Texture could not be loaded from file!");
-	body.setTexture(texture);
+Button::Button(sf::Vector2f pos, const std::string& spriteFile, std::function<void()> buttonFunc, sf::Vector2f origin) :
+	texture(loadTexture(spriteFile, { 90, 12 }, sf::Color(90, 90, 100))),
+	body(texture) {
 	body.setTextureRect(sf::IntRect({ 0,0 }, { 30,12 }));
 	body.setScale({ 6.f,6.f });
 	body.setOrigin(origin);
@@ -17,28 +17,33 @@ Button::Button(sf::Vector2f pos, std::string spriteFile, std::function<void()> b
 void Button::draw(sf::RenderWindow& window) {
 	window.draw(body);
 }
+// shows the pressed frame while the mouse button is held on the button
 void Button::update(sf::Vector2f mouseCoords, bool isMouseLeftPressed) {
 	bool hovering = body.getGlobalBounds().contains(mouseCoords);
-	
-	ButtonState newState;
-	if (hovering && isMouseLeftPressed) {
-		newState = ButtonState::Pressed;
-	}
-	else if (hovering)
-		newState = ButtonState::Hovered;
-	else
-		newState = ButtonState::Normal;
 
-	
+	if (hovering && isMouseLeftPressed)
+		held = true;
+
+	if (held)
+		setState(hovering ? ButtonState::Pressed : ButtonState::Normal);
+	else
+		setState(hovering ? ButtonState::Hovered : ButtonState::Normal);
+}
+// a click counts when the mouse button is let go over the button it went down on
+void Button::release(sf::Vector2f mouseCoords) {
+	bool hovering = body.getGlobalBounds().contains(mouseCoords);
+	bool clicked = held && hovering;
+
+	held = false;
+	setState(hovering ? ButtonState::Hovered : ButtonState::Normal);
+
+	if (clicked)			// execute buttonFunction last: it may switch screens or start a test
+		buttonFunction();
+}
+void Button::setState(ButtonState newState) {
 	if (newState != state) {
 		state = newState;
 		updateTexture();
-	}
-
-	if (state == ButtonState::Pressed) {	// execute buttonFunction if pressed to induce logic
-		buttonFunction();
-
-		state = ButtonState::Normal;
 	}
 }
 void Button::updateTexture() {		// standardised texture layout (needs to be 30x12!)
@@ -53,7 +58,7 @@ void Button::updateTexture() {		// standardised texture layout (needs to be 30x1
 		body.setTextureRect(sf::IntRect({ 60,0 }, { 30, 12 }));
 		break;
 	default:
-		printf("Not accepted ButtonState!");
+		printf("Not accepted ButtonState!\n");
 		break;
 	}
 }

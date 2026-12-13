@@ -29,7 +29,7 @@ ReacTScreen::ReacTScreen(std::function<void(TestResult)> resultFunc) :
 }
 
 bool ReacTScreen::isRunning() const {
-	return state == State::Waiting || state == State::Stimulus || state == State::FalseStart;
+	return state == TestState::Waiting || state == TestState::Stimulus || state == TestState::FalseStart;
 }
 
 void ReacTScreen::drawText(sf::RenderWindow& window, const std::string& line, float y, unsigned int size) {
@@ -48,12 +48,12 @@ void ReacTScreen::draw(sf::RenderWindow& window) {
 	std::string progress = "Click " + std::to_string(std::min(clicksDone + 1, active.clicks)) + " / " + std::to_string(active.clicks);
 
 	switch (state) {
-	case State::Idle:
+	case TestState::Idle:
 		drawText(window, "Pick a test in the menu and press start", 160.f, 32);
 		startButton.draw(window);
 		break;
 
-	case State::Waiting:				// red: wait for the cue (target mode: wait for the target)
+	case TestState::Waiting:				// red: wait for the cue (target mode: wait for the target)
 		if (!targetMode) {
 			cue.setFillColor(sf::Color(170, 40, 40));
 			window.draw(cue);
@@ -63,7 +63,7 @@ void ReacTScreen::draw(sf::RenderWindow& window) {
 			drawText(window, progress, 210.f, 24);
 		break;
 
-	case State::Stimulus:				// green: click now (target mode: click the target)
+	case TestState::Stimulus:				// green: click now (target mode: click the target)
 		if (targetMode) {
 			window.draw(target);
 		}
@@ -76,21 +76,22 @@ void ReacTScreen::draw(sf::RenderWindow& window) {
 			drawText(window, progress, 210.f, 24);
 		break;
 
-	case State::FalseStart:				// orange: too early, the same click comes again
+	case TestState::FalseStart:				// orange: too early, the same click comes again
 		cue.setFillColor(sf::Color(210, 130, 30));
 		window.draw(cue);
 		drawText(window, "Too early! Again...", 160.f, 32);
-		drawText(window, progress, 210.f, 24);
+		if (active.clicks > 1)
+			drawText(window, progress, 210.f, 24);
 		break;
 
-	case State::TooEarly:				// orange: clicked before the cue, test not recorded
+	case TestState::TooEarly:				// orange: clicked before the cue, test not recorded
 		cue.setFillColor(sf::Color(210, 130, 30));
 		window.draw(cue);
 		drawText(window, "Too early! Press start to try again", 160.f, 32);
 		startButton.draw(window);
 		break;
 
-	case State::Finished: {				// summary of the test, ready for the next one
+	case TestState::Finished: {				// summary of the test, ready for the next one
 		float average = std::accumulate(reactionTimes.begin(), reactionTimes.end(), 0.f) / reactionTimes.size();
 		if (reactionTimes.size() == 1) {
 			drawText(window, "Reaction time: " + std::to_string(int(std::round(average))) + " ms", 160.f, 32);
@@ -110,7 +111,7 @@ void ReacTScreen::draw(sf::RenderWindow& window) {
 	}
 
 	default:
-		printf("Unknown ReacTScreen state!");
+		printf("Unknown ReacTScreen state!\n");
 	}
 
 	if (!isRunning())				// the menu only shows between tests
@@ -124,27 +125,27 @@ void ReacTScreen::update(sf::Vector2f mouseCoords, bool isMouseLeftPressed) {
 	bool clicked = isMouseLeftPressed && mouseCoords.y > NavBarHeight;	// ignore clicks on the navigation bar
 
 	switch (state) {
-	case State::Idle:
-	case State::TooEarly:
-	case State::Finished:
+	case TestState::Idle:
+	case TestState::TooEarly:
+	case TestState::Finished:
 		startButton.update(mouseCoords, isMouseLeftPressed);
 		break;
 
-	case State::Waiting:
+	case TestState::Waiting:
 		if (clicked) {
 			if (active.mode == TestMode::Single) {
-				state = State::TooEarly;
+				state = TestState::TooEarly;
 			}
 			else {
 				falseStarts++;
-				state = State::FalseStart;
+				state = TestState::FalseStart;
 				clock.restart();
 			}
 			printf("Too early!\n");
 		}
 		break;
 
-	case State::Stimulus:
+	case TestState::Stimulus:
 		if (clicked) {
 			float reactionTime = clock.getElapsedTime().asMicroseconds() / 1000.f;
 			if (active.mode == TestMode::Target && !target.getGlobalBounds().contains(mouseCoords)) {
@@ -155,24 +156,26 @@ void ReacTScreen::update(sf::Vector2f mouseCoords, bool isMouseLeftPressed) {
 		}
 		break;
 
-	case State::FalseStart:
+	case TestState::FalseStart:
 		break;
 
 	default:
-		printf("Unknown ReacTScreen state!");
+		printf("Unknown ReacTScreen state!\n");
 	}
 }
 
 void ReacTScreen::release(sf::Vector2f mouseCoords) {
 	menu.release();
+	if (!isRunning())
+		startButton.release(mouseCoords);	// starts the test
 }
 
 void ReacTScreen::tick() {
-	if (state == State::Waiting && clock.getElapsedTime().asSeconds() >= delay) {
-		state = State::Stimulus;
+	if (state == TestState::Waiting && clock.getElapsedTime().asSeconds() >= delay) {
+		state = TestState::Stimulus;
 		clock.restart();
 	}
-	else if (state == State::FalseStart && clock.getElapsedTime().asSeconds() >= FalseStartPause) {
+	else if (state == TestState::FalseStart && clock.getElapsedTime().asSeconds() >= FalseStartPause) {
 		startRound();
 	}
 }
@@ -204,7 +207,7 @@ void ReacTScreen::startRound() {
 	}
 
 	clock.restart();
-	state = State::Waiting;
+	state = TestState::Waiting;
 }
 
 void ReacTScreen::recordClick(float reactionTime) {
@@ -214,12 +217,12 @@ void ReacTScreen::recordClick(float reactionTime) {
 	clicksDone++;
 
 	if (clicksDone >= active.clicks)
-		state = State::Finished;
+		state = TestState::Finished;
 	else
 		startRound();			// new random delay before the next click
 }
 
 void ReacTScreen::cancelTest() {		// abort a running test, e.g. when switching screens
 	if (isRunning())
-		state = State::Idle;
+		state = TestState::Idle;
 }
