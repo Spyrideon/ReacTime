@@ -25,10 +25,44 @@ GraphScreen::GraphScreen() :
 	hoverRing.setFillColor(sf::Color::Transparent);
 	hoverRing.setOutlineColor(lineColor);
 	hoverRing.setOutlineThickness(2.f);
+
+	buildAxisLabels();
+}
+
+void GraphScreen::buildAxisLabels() {
+	static constexpr unsigned int labelSize = 16;
+	constexpr float xTickSpacing = 100.f;		// pixels between the big x ticks (0.5 s)
+	constexpr float yGridSpacing = 50.f;		// pixels between the gridlines (100 ms)
+	constexpr float xLabelTop = 615.f;			// just under the ticks, above the DELAY text
+	constexpr float yLabelRight = 60.f;			// just left of the y axis ticks
+
+	auto addLabel = [this](const std::string& string) -> sf::Text& {
+		sf::Text& label = axisLabels.emplace_back(font, string, labelSize);
+		label.setFillColor(labelColor);
+		label.setOrigin(label.getLocalBounds().position);		// position the visible glyphs
+		return label;
+	};
+
+	axisLabels.reserve(21);
+	char buffer[16];
+	for (int i = 0; i <= 8; ++i) {				// x: 0 s to 4 s, centered under each big tick
+		snprintf(buffer, sizeof(buffer), "%g s", i * 0.5);
+		sf::Text& label = addLabel(buffer);
+		float width = label.getLocalBounds().size.x;
+		label.setPosition({ std::round(graphOriginX + i * xTickSpacing - width / 2.f), xLabelTop });
+	}
+	for (int i = 0; i <= 9; ++i) {				// y: 0 ms to 900 ms, right aligned and centered on each gridline
+		snprintf(buffer, sizeof(buffer), "%d", i * 100);
+		sf::Text& label = addLabel(buffer);
+		sf::Vector2f size = label.getLocalBounds().size;
+		label.setPosition({ std::round(yLabelRight - size.x), std::round(graphOriginY - i * yGridSpacing - size.y / 2.f) });
+	}
 }
 
 void GraphScreen::draw(sf::RenderWindow& window) {
 	window.draw(graphBackground);
+	for (const auto& label : axisLabels)
+		window.draw(label);
 
 	if (graphLine.getVertexCount() > 0)		// draw the line first so the points sit on top
 		window.draw(graphLine);
@@ -158,7 +192,7 @@ void GraphScreen::writeVertex(sf::Vector2f pos, sf::Vector2f values) {
 	sprite.setTextureRect(sf::IntRect({ 0,0 }, { 5, 5 }));
 	sprite.setScale({ 3.f,3.f });
 	sprite.setOrigin(sf::Vector2f{ 2.5f, 2.5f });
-	sprite.setPosition({ graphOffset + pos.x, WindowHeight - graphOffset - pos.y });
+	sprite.setPosition({ graphOriginX + pos.x, graphOriginY - pos.y });
 
 	vertexVector.push_back(sprite);			// then place in vector
 	vertexValues.push_back(values);			// keep the real values for the tooltip (the position is clamped to the axes)

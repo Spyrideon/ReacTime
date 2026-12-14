@@ -12,6 +12,9 @@ private:
 
 	sf::Sprite graphBackground;
 	std::vector<sf::Sprite> vertexVector;
+	std::vector<sf::Text> axisLabels;			// numbers next to the ticks: 0-5 s on x, 0-900 ms on y
+	static inline const sf::Color labelColor{ 200, 200, 200 };
+	void buildAxisLabels();
 	std::vector<sf::Vector2f> vertexValues;		// (delay in ms, reaction time in ms) of each vertex, same order as vertexVector
 
 	sf::VertexArray graphLine{ sf::PrimitiveType::Triangles };	// connects the vertices, sorted by delay (x)
@@ -37,7 +40,8 @@ private:
 	void drawTooltip(sf::RenderWindow& window);
 	void buildTooltipBox(sf::Vector2f size);			// rebuild the 9-slice box at this size
 
-	static constexpr float graphOffset = 80.f;			// distance of the axes' origin from the left and bottom edge (pixels)
+	static constexpr float graphOriginX = 79.f;			// where 0 s / 0 ms sits in GraphScreen.png (pixels): the ticks are
+	static constexpr float graphOriginY = 595.f;		// 100 px (0.5 s) apart on x, the gridlines 50 px (100 ms) apart on y
 	static constexpr float graphWidth = 1000.f;			// size of the axes in GraphScreen.png (pixels)
 	static constexpr float graphHeight = 450.f;
 	static constexpr float maxReactionTime = 900.f;		// reaction time at the top of the y axis (ms)
