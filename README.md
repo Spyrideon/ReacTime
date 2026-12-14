@@ -1,52 +1,45 @@
-ReacTime - Reaction Time Tester
+# ReacTime
 
-A simple program that measures a user's reaction time using randomized delays and visual feedback. 
-The project allows running multiple reaction tests, storing the results, and visualizing reaction times on a graph.
+A tiny C++ app that tells you how slow your reflexes really are.
 
----- Overview ----
-This project is designed to test how fast a user reacts to a visual stimulus. 
-Each test includes an unknown (random) delay to prevent anticipation. 
-Once the delay ends, the screen changes and the user must click as quickly as possible. The reaction time is recorded and saved for analysis.
+The screen goes red, you wait (no cheating, the delay is random), it turns green, you click. ReacTime writes down how long that took and throws every result onto a graph.
 
-Over multiple tests, the collected data can be displayed in a graph to compare reaction times across different delays.
+<!--picture-->
 
----- Features ----
-  Run any number of reaction time tests
-  Randomized, unknown delay before each test
-  Visual cue indicating when to click
-  Measures reaction time with high precision
-  Stores reaction times for later analysis
-  Displays results in a graph
-  Reaction time vs. delay
-  Easy comparison across tests
+## What it does
 
-  ---- Tech ----
-  Programming Language: C++
-  Visualization Library: SFML 3
-  Build System: CMake (C++17)
+- **Three test modes**: single click, multi click (up to 50 in a row) and "click the target", where a target pops up somewhere random and you have to hit it
+- **A settings menu** with sliders for click count, min/max delay and target size
+- **No jumping the gun**: clicking too early counts as a false start, and clicking next to the target counts as a miss
+- **Stats** after each test: average, best and worst time
+- **A graph** of delay vs. reaction time, and hovering a point shows its exact values
 
+## Building it
 
-  ---- Building (CLion) ----
-  The project uses CMake. SFML 3.0.2 is downloaded and built automatically on the first
-  CMake run (needs Git and an internet connection), so nothing has to be installed by hand.
+You need CMake (3.24+), a C++17 compiler and Git. SFML 3.0.2 gets downloaded and built for you on the first CMake run, so the first configure takes a few minutes. Go grab a snack.
 
-  1. In CLion, choose File > Open and select the folder that contains CMakeLists.txt.
-  2. Accept the default CMake profile (Debug) and toolchain (bundled MinGW is fine).
-     The first configure takes a few minutes while SFML is fetched and compiled.
-  3. Pick the "ReacTime" run configuration and press Run.
+**CLion:** open the folder, accept the default CMake profile, pick the `ReacTime` run configuration and hit Run.
 
-  The assets/ folder is copied next to the executable after every build, so the textures
-  and font load from the build folder (e.g. cmake-build-debug/).
+**Command line:**
 
-  Command line:
-    cmake -S . -B build
-    cmake --build build
-    cd build && ./ReacTime
+```sh
+cmake -S . -B build
+cmake --build build
+cd build && ./ReacTime
+```
 
-  Linux needs the X11/OpenGL dev packages SFML uses, e.g. on Ubuntu:
-    sudo apt install libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl1-mesa-dev libfreetype-dev
+The `assets/` folder is copied next to the executable after every build, so textures and the font just work.
 
-  Visual Studio 2022 can open the same folder directly (File > Open > Folder) via its CMake support.
+On Linux you'll also need the usual SFML dependencies, e.g. on Ubuntu:
 
+```sh
+sudo apt install libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl1-mesa-dev libfreetype-dev
+```
 
-  This project is licensed under the MIT License – feel free to use, modify, and distribute it.
+## Built with
+
+C++17, [SFML 3](https://www.sfml-dev.org/), CMake, and a questionable amount of clicking.
+
+## License
+
+MIT. Do whatever you want with it, just don't blame it for your reaction time.
