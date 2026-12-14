@@ -4,7 +4,7 @@ A tiny C++ app that tells you how slow your reflexes really are.
 
 The screen goes red, you wait (no cheating, the delay is random), it turns green, you click. ReacTime writes down how long that took and throws every result onto a graph.
 
-<!--picture-->
+<img width="1200" height="673" alt="ReacTime-Screenshot" src="https://github.com/user-attachments/assets/197ed430-0898-4e45-818d-9607049f818e" />
 
 ## What it does
 
